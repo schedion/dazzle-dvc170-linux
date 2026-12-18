@@ -186,6 +186,13 @@ def stream_client(client, args, shutdown):
             return
         finally:
             if go:
+                if not shutdown.is_set():
+                    try:
+                        locked, _ = adv7180_status(go)
+                        if not locked:
+                            set_hdmi_fallback(True)
+                    except Exception as e:
+                        print(f'HDMI fallback signal check warning: {e}', file=sys.stderr, flush=True)
                 try:
                     go.write_interrupt(0x0001, 0x0001)
                 except Exception as e:
