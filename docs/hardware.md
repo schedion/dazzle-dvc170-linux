@@ -13,7 +13,7 @@ The tested unit enumerates as USB `2304:021e`, one vendor-specific interface, hi
 
 This matches the GO7007 EZ-USB transport used by existing Linux code. The DVC170 board has a GO7007SB encoder and an ADV7180 video decoder. The decoder was identified on the GO7007's onboard I2C adapter at 7-bit address `0x21`, IDENT register `0x11` returning `0x1b`.
 
-The macOS userspace driver reports composite on ADV7180 AIN5 (`INSEL 0x04`) and S-Video on AIN1/AIN2 (`INSEL 0x06`). Composite has not yet produced an ADV7180 lock in our Pi setup. Verify the source's RCA jack is a video output and that it is actively playing.
+The userspace driver reports composite on ADV7180 AIN5 (`INSEL 0x04`) and S-Video on AIN1/AIN2 (`INSEL 0x06`). On the Pi, a Toshiba DVD player locked on AIN5 with NTSC-M/J (`INSEL 0x54`, status `0x0f`); VLC displayed the DVD welcome screen. A scan of AIN1–AIN8 found lock only on AIN5 with the yellow RCA source connected. This confirms the composite path for this source, while other sources and long-run capture remain to be tested.
 
 The board also has an audio codec at `0x1a`. The userspace driver initializes it as a write-only WM8731/TLV320AIC23-style codec and configures 48 kHz stereo I2S.
 

@@ -2,13 +2,13 @@
 
 Experimental userspace capture and TCP broadcaster for the Pinnacle Dazzle DVC170 (`2304:021e`). It talks to the GO7007 encoder over libusb/PyUSB and uses the existing Linux GO7007 firmware package. It does not patch or replace the kernel driver.
 
-This is an early hardware bring-up project. On a Raspberry Pi 3B+ running Debian 13, it has booted the encoder with Debian's firmware, captured MPEG-2 video and stereo audio, and delivered both over TCP as MPEG-TS. The video decoder still reported `NO SIGNAL` during testing, so successful analog picture capture has not yet been confirmed.
+This is an early hardware bring-up project. On a Raspberry Pi 3B+ running Debian 13, it has booted the encoder with Debian's firmware, captured MPEG-2 video and stereo audio, and delivered both over TCP as MPEG-TS. The ADV7180 has locked to a Toshiba DVD player over NTSC composite, and VLC displayed the DVD player's welcome screen. Other sources and extended capture quality still need testing.
 
 ## Hardware and software
 
 - Pinnacle Dazzle DVC170, USB ID `2304:021e`
 - Raspberry Pi 3B+ tested, Debian 13 Trixie arm64, Linux `6.18.65+rpt-rpi-v8`
-- Composite video is believed to use ADV7180 input AIN5; the tested input select value is `0x04`.
+- Composite video uses ADV7180 input AIN5; the tested NTSC input select value is `0x54` (NTSC standard bits plus input `0x04`).
 - Tested USB bulk endpoints: OUT `0x02`; IN `0x84` (interrupt/status), `0x86` (video), and `0x88` (audio).
 
 The project is based on the working [DVC170 macOS userspace driver](https://github.com/rjadr/dazzle-dvc170-macos), with Linux support for PyUSB, shared-library loading, and the TCP broadcaster. See [hardware notes](docs/hardware.md) and [development notes](docs/development.md).
@@ -27,7 +27,7 @@ The installer uses `firmware-misc-nonfree` for `go7007fw.bin` and `go7007tv.bin`
 
 If the Debian boot image does not work with another hardware revision, Pinnacle's legacy [PCLEUSB2x32.exe driver installer](http://cdn.pinnaclesys.com/SupportFiles/Hardware_Installer/PCLEUSB2x32.exe) is an optional reference source for the DVC170-specific boot firmware. It is not downloaded or redistributed here. The tested Pi works with Debian's firmware; extraction notes are available in the [upstream DVC170 userspace project](https://github.com/rjadr/dazzle-dvc170-macos#setup). Do not add extracted firmware or the installer to this repository.
 
-The service opens a TCP listener on port 5000 and waits for one client. Open this URL in VLC on the client:
+The service opens a TCP listener on port 5000 and waits for a client. Open this URL in VLC on the client:
 
 ```text
 tcp://PI_ADDRESS:5000
@@ -40,7 +40,7 @@ sudo systemctl daemon-reload
 sudo systemctl restart dvc170-stream.service
 ```
 
-The service resets the USB device on startup and after each client disconnect. Only one VLC client can connect at a time.
+The service handles one VLC client at a time. When the client disconnects, it stops the encoder session and returns to listening without requiring a systemd restart. A client that connects but stops reading is disconnected after a 15 second send timeout. The USB device is reset when the service starts.
 
 ## Manual capture
 
@@ -62,7 +62,7 @@ The command also writes `/tmp/capture.mpg.wav` and muxes an MKV when FFmpeg is a
 
 ## Current scope
 
-This repository contains the userspace implementation only. It does not yet contain a DVC170 kernel board profile, DKMS package, upstream kernel patch, or verified analog picture/audio quality report. The blue/no-signal output observed so far proves the network transport works, not that the analog source is locked.
+This repository contains the userspace implementation only. It does not yet contain a DVC170 kernel board profile, DKMS package, or upstream kernel patch. Analog picture capture is confirmed with one Toshiba DVD player; extended stability, other source devices, and audio quality remain unverified.
 
 ## License
 
