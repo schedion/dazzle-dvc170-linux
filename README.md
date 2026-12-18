@@ -42,6 +42,8 @@ sudo systemctl restart dvc170-stream.service
 
 The service handles one VLC client at a time. When the client disconnects, it stops the encoder session and returns to listening without requiring a systemd restart. A client that connects but stops reading is disconnected after a 15 second send timeout. The USB device is reset when the service starts.
 
+When the ADV7180 reports no analog signal, the service loops a local fallback clip to the VLC connection and displays it directly on the Pi's HDMI output. When composite signal returns, it switches back to DVC170 capture. The clip is not included in this repository. To use your own file, copy it to `/opt/dvc170-linux/media/fallback.mp4`, then start `dvc170-hdmi-fallback.service`; the stream service uses the same file for VLC when there is no signal. HDMI playback is software-scaled to 1080p at 15 fps; CPU use may be significant on the Pi 3B+.
+
 ## Manual capture
 
 After installing dependencies and building the native helper with `make`, capture a short MPEG-2/PCM sample without a display:
@@ -55,6 +57,7 @@ The command also writes `/tmp/capture.mpg.wav` and muxes an MKV when FFmpeg is a
 ## Troubleshooting
 
 - `video decoder: NO SIGNAL`: check that the source is actively playing and its yellow RCA jack is a video/AV **output** connected to the DVC170 composite input. Try `--input svideo` only when using S-Video.
+- The HDMI fallback is enabled only when `/opt/dvc170-linux/media/fallback.mp4` exists. It is a local media file and is not distributed with this project.
 - No USB device: check `lsusb` for `2304:021e` and use a powered USB hub if the Pi reports undervoltage or USB resets.
 - Missing GO7007 firmware: install Debian's `firmware-misc-nonfree` package and confirm `/lib/firmware/go7007/go7007fw.bin` and `go7007tv.bin` exist.
 - Kernel driver claims the device: stop/disable any service that writes `2304 021e` to the GO7007 driver's `new_id`. The userspace program attempts to detach a bound kernel interface, but it cannot take over while another process is actively streaming.

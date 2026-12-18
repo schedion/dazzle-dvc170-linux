@@ -7,7 +7,9 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 systemctl disable --now dvc170-stream.service || true
+systemctl disable --now dvc170-hdmi-fallback.service || true
 rm -f /etc/systemd/system/dvc170-stream.service
+rm -f /etc/systemd/system/dvc170-hdmi-fallback.service
 systemctl daemon-reload
 rm -rf /opt/dvc170-linux
 

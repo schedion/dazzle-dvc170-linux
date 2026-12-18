@@ -12,7 +12,7 @@ Run commands from the repository root so Python resolves the `dazzle` package an
 
 ## USB ownership
 
-The userspace program claims interface 0 with PyUSB and detaches a bound kernel driver when possible. Do not run the kernel V4L2 stream and userspace capture concurrently. The included systemd unit resets the DVC170 with `usbreset` before startup and listens before opening the USB device. The TCP server serves one client at a time; after disconnect or a 15 second send timeout, it stops the capture session and returns to `accept()` without restarting the service.
+The userspace program claims interface 0 with PyUSB and detaches a bound kernel driver when possible. Do not run the kernel V4L2 stream and userspace capture concurrently. The included systemd unit resets the DVC170 with `usbreset` before startup and listens before opening the USB device. The TCP server serves one client at a time; after disconnect or a 15 second send timeout, it stops the capture session and returns to `accept()` without restarting the service. It polls ADV7180 lock during capture and sends a looping local clip to both TCP and HDMI while signal is absent, then switches back to the DVC170 when lock returns.
 
 ## TCP stream format
 

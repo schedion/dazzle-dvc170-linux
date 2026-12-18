@@ -19,10 +19,16 @@ cp -R "$project_dir/dazzle/." "$install_dir/dazzle/"
 cp -R "$project_dir/native/." "$install_dir/native/"
 make -C "$install_dir/native"
 install -m 0644 "$project_dir/systemd/dvc170-stream.service" /etc/systemd/system/dvc170-stream.service
+install -m 0644 "$project_dir/systemd/dvc170-hdmi-fallback.service" /etc/systemd/system/dvc170-hdmi-fallback.service
 
 if systemctl list-unit-files dvc170-bind.service --no-legend 2>/dev/null | grep -q dvc170-bind.service; then
     systemctl disable --now dvc170-bind.service || true
 fi
 
 systemctl daemon-reload
+if [ -f "$install_dir/media/fallback.mp4" ]; then
+    systemctl enable --now dvc170-hdmi-fallback.service
+else
+    systemctl enable dvc170-hdmi-fallback.service
+fi
 systemctl enable --now dvc170-stream.service

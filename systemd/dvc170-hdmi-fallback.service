@@ -1,0 +1,14 @@
+[Unit]
+Description=Loop DVC170 fallback video on the Pi HDMI display
+After=multi-user.target
+ConditionPathExists=/opt/dvc170-linux/media/fallback.mp4
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/ffmpeg -hide_banner -loglevel warning -re -stream_loop -1 -i /opt/dvc170-linux/media/fallback.mp4 -an -vf fps=15,scale=1920:1080:force_original_aspect_ratio=decrease:flags=fast_bilinear,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,format=rgb565le -f fbdev /dev/fb0
+Restart=always
+RestartSec=2
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target
