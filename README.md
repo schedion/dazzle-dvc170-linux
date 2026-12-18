@@ -25,6 +25,8 @@ sudo ./scripts/install.sh
 
 The installer uses `firmware-misc-nonfree` for `go7007fw.bin` and `go7007tv.bin`; the firmware binaries are not included in this repository. If apt cannot find `firmware-misc-nonfree`, enable the `non-free-firmware` component in the Debian source configuration and run the installer again.
 
+If the Debian boot image does not work with another hardware revision, Pinnacle's legacy [PCLEUSB2x32.exe driver installer](http://cdn.pinnaclesys.com/SupportFiles/Hardware_Installer/PCLEUSB2x32.exe) is an optional reference source for the DVC170-specific boot firmware. It is not downloaded or redistributed here. The tested Pi works with Debian's firmware; extraction notes are available in the [upstream DVC170 userspace project](https://github.com/rjadr/dazzle-dvc170-macos#setup). Do not add extracted firmware or the installer to this repository.
+
 The service opens a TCP listener on port 5000 and waits for one client. Open this URL in VLC on the client:
 
 ```text
