@@ -11,7 +11,7 @@ This is an early hardware bring-up project. On a Raspberry Pi 3B+ running Debian
 - Composite video uses ADV7180 input AIN5; the tested NTSC input select value is `0x54` (NTSC standard bits plus input `0x04`).
 - Tested USB bulk endpoints: OUT `0x02`; IN `0x84` (interrupt/status), `0x86` (video), and `0x88` (audio).
 
-The project is based on the working [DVC170 macOS userspace driver](https://github.com/rjadr/dazzle-dvc170-macos), with Linux support for PyUSB, shared-library loading, and the TCP broadcaster. See [hardware notes](docs/hardware.md) and [development notes](docs/development.md).
+The project is based on the working [DVC170 macOS userspace driver](https://github.com/rjadr/dazzle-dvc170-macos), with Linux support for PyUSB, shared-library loading, and the TCP broadcaster. See [hardware notes](docs/hardware.md), [capture format and timing](docs/capture-format.md), and [development notes](docs/development.md).
 
 ## Install on Debian
 
