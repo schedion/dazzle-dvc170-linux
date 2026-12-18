@@ -1,0 +1,16 @@
+[Unit]
+Description=Stream Pinnacle Dazzle DVC170 MPEG-TS over TCP
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/dvc170-linux
+ExecStartPre=/usr/bin/usbreset 2304:021e
+ExecStart=/usr/bin/python3 -u -m dazzle.stream --ntsc --host 0.0.0.0 --port 5000
+Restart=always
+RestartSec=2
+TimeoutStopSec=15
+
+[Install]
+WantedBy=multi-user.target
